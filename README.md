@@ -17,7 +17,7 @@
 - **Opens in a FygoOS window** through the system gateway: no port to open, FygoOS login required, then qui's own login.
 - **API for other apps on the NAS** at `http://127.0.0.1:<port>`, always on.
 - **Optional external access** on the same port, for other devices, remote access or a reverse proxy, and the choice to open the desktop icon in a FygoOS window or a new browser tab. Changes apply within 5 seconds.
-- **No Docker**: the official qui binary plus a small gateway proxy. One package for ARM64 and x86-64.
+- **No Docker**: the official qui binary plus the shared FygoOS gateway. One package for ARM64 and x86-64.
 - **Follows the FygoOS theme**: with qui's theme mode on **System**, the window switches between light and dark with FygoOS.
 - **Updates through the package**: qui's built-in updater is turned off so the App Center version always matches. New qui releases are detected automatically and shipped as new packages.
 - **Admin-only** desktop entry.
@@ -70,11 +70,11 @@ The script downloads the qui release matching `version` in `package/manifest`, c
 
 ## How it works
 
-qui can't listen on a Unix socket, which the FygoOS gateway needs. So qui listens on `127.0.0.1:47476` with `baseUrl=/app/qui/`, and the gateway proxy (`src/`) forwards to it from the gateway socket and, when external access is on, from the chosen port. qui itself is never exposed directly.
+qui can't listen on a Unix socket, which the FygoOS gateway needs. So qui listens on `127.0.0.1:47476` with `baseUrl=/app/qui/`, and the shared gateway ([gateway-fygoos](https://github.com/ValentinDoche/gateway-fygoos)) forwards to it from the gateway socket and, when external access is on, from the chosen port. qui itself is never exposed directly.
 
 | Path | Content |
 |---|---|
-| `src/` | Gateway proxy (Go). Streams responses so qui's live updates (SSE) work. |
+| `src/go.mod` | Pins the [gateway-fygoos](https://github.com/ValentinDoche/gateway-fygoos) version that `build.sh` compiles. |
 | `package/manifest` | App metadata. |
 | `package/cmd/` | Lifecycle scripts. `main` starts, stops and checks qui and the proxy; the callbacks save the settings; uninstall can delete qui's data. |
 | `package/wizard/` | Install, settings and uninstall forms. |
@@ -85,4 +85,4 @@ qui's data (account, instances, database, backups, log) is kept in the `qui` sha
 
 ## Credits
 
-[qui](https://github.com/autobrr/qui) by autobrr, GPL-2.0. This package ships the unmodified official release binaries; their source is at https://github.com/autobrr/qui. The icon is qui's. This repository adds the FygoOS packaging and the gateway proxy.
+[qui](https://github.com/autobrr/qui) by autobrr, GPL-2.0. This package ships the unmodified official release binaries; their source is at https://github.com/autobrr/qui. The icon is qui's. This repository adds the FygoOS packaging.

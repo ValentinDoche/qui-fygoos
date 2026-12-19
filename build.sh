@@ -2,7 +2,7 @@
 # Build qui.fpk:
 #   1. download the qui release matching package/manifest's version (checked
 #      against the release's checksums.txt),
-#   2. compile the gateway proxy for arm64 and amd64,
+#   2. compile the shared gateway (gateway-fygoos, pinned in src/go.mod),
 #   3. pack with fnpack, then fix file modes (fnpack on Windows packs scripts
 #      as 0666).
 #   FNPACK=/path/to/fnpack ./build.sh
@@ -28,7 +28,8 @@ for pair in arm64:arm64 x86_64:amd64; do
   cp "$CACHE/THIRD_PARTY_NOTICES" package/app/licenses/qui-THIRD_PARTY_NOTICES
 
   (cd src && CGO_ENABLED=0 GOOS=linux GOARCH=$arch \
-    go build -trimpath -ldflags="-s -w" -o "../package/app/bin/gateway-$arch" .)
+    go build -trimpath -ldflags="-s -w" -o "../package/app/bin/gateway-$arch" \
+    github.com/ValentinDoche/gateway-fygoos/cmd/gateway)
 done
 
 (cd package && "$FNPACK" build --nosign)

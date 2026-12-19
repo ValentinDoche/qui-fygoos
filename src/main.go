@@ -2,8 +2,9 @@
 //
 // qui only listens on TCP, and the FygoOS gateway needs a Unix socket. This
 // proxy listens on the socket and forwards to qui on 127.0.0.1. It also opens
-// the external port when the settings file says so, so qui itself never
-// listens outside localhost. The settings file is re-read every 5 seconds.
+// the TCP port from the settings file (localhost only, or all addresses when
+// external access is on), so qui itself never listens outside localhost. The
+// settings file is re-read every 5 seconds.
 //
 // qui runs with baseUrl = prefix. Requests that arrive without the prefix
 // (external port, or a gateway that strips it) get it added.
@@ -122,8 +123,10 @@ func handler() http.Handler {
 	})
 }
 
-// wantedPort returns the TCP port to open, or 0 when external access is off.
-func wantedPort() int {
+// wantedAddr returns the TCP address to listen on: the port on 127.0.0.1 so
+// other apps on the NAS can use qui's API, or on all addresses when external
+// access is on. Empty when no valid port is set.
+func wantedAddr() string {
 	b, _ := os.ReadFile(*settings)
 	on, port := false, 0
 	for _, l := range strings.Split(string(b), "\n") {
@@ -135,10 +138,13 @@ func wantedPort() int {
 			port, _ = strconv.Atoi(v)
 		}
 	}
-	if !on || port < 1024 || port > 65535 {
-		return 0
+	if port < 1024 || port > 65535 {
+		return ""
 	}
-	return port
+	if on {
+		return ":" + strconv.Itoa(port)
+	}
+	return "127.0.0.1:" + strconv.Itoa(port)
 }
 
 func main() {
@@ -155,32 +161,32 @@ func main() {
 	log.Printf("listening on %s, forwarding to %s", *sockPath, *target)
 
 	var tcp *http.Server
-	current, failed := 0, 0
+	current, failed := "", ""
 	sync := func() {
-		want := wantedPort()
+		want := wantedAddr()
 		if want == current {
 			return
 		}
 		if tcp != nil {
 			tcp.Shutdown(context.Background())
-			log.Printf("closed port %d", current)
-			tcp, current = nil, 0
+			log.Printf("closed %s", current)
+			tcp, current = nil, ""
 		}
-		if want == 0 {
+		if want == "" {
 			return
 		}
-		ln, err := net.Listen("tcp", ":"+strconv.Itoa(want))
+		ln, err := net.Listen("tcp", want)
 		if err != nil {
 			if failed != want {
-				log.Printf("cannot open port %d: %v (retrying every 5 s)", want, err)
+				log.Printf("cannot listen on %s: %v (retrying every 5 s)", want, err)
 				failed = want
 			}
 			return
 		}
-		failed = 0
+		failed = ""
 		tcp, current = &http.Server{Handler: h}, want
 		go tcp.Serve(ln)
-		log.Printf("listening on port %d", want)
+		log.Printf("listening on %s", want)
 	}
 	sync()
 

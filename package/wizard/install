@@ -4,7 +4,7 @@
     "items": [
       {
         "type": "tips",
-        "helpText": "qui opens in a FygoOS window. On first launch, create your qui account. External access is optional: you can turn it on or change the port later in the app settings."
+        "helpText": "qui opens in a FygoOS window. On first launch, create your qui account. The port lets other apps on the NAS use qui's API; External access also opens it to your network. You can change both later in the app settings."
       },
       {
         "type": "switch",

@@ -1,7 +1,7 @@
 appname=qui
 version=1.39.0-2
 display_name=qui
-desc=Fast web UI for qBittorrent: manage multiple instances, automate torrent workflows and cross-seed across trackers.
+desc=Fast web UI for qBittorrent: manage multiple instances, automate torrent workflows and cross-seed across trackers. Using a reverse proxy? Turn on External access in the app settings, keep the Host header (nginx: proxy_set_header Host $host) and turn off buffering (nginx: proxy_buffering off) so live updates work.
 source=thirdparty
 platform=all
 maintainer=autobrr

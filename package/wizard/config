@@ -6,7 +6,7 @@
         "type": "text",
         "field": "wizard_port",
         "label": "Port",
-        "helpText": "qui's port. It must be free on the NAS. Other apps on the NAS can always reach qui's API at http://127.0.0.1:&lt;port&gt;.",
+        "helpText": "Other apps on the NAS can use qui's API at http://127.0.0.1:<port>.",
         "initValue": "7476",
         "rules": [
           { "required": true, "message": "Enter a port" },
@@ -20,23 +20,18 @@
         "type": "switch",
         "field": "wizard_port_access",
         "label": "External access",
-        "helpText": "Off: the port only answers on the NAS itself. On: other devices, remote access or a reverse proxy can reach qui on this port. qui keeps asking for its own login.",
+        "helpText": "Lets other devices reach qui on this port.",
         "initValue": "false"
       },
       {
         "type": "radio",
         "field": "wizard_open_mode",
         "label": "Desktop icon opens",
-        "helpText": "New browser tab needs External access; without it the icon opens a FygoOS window.",
         "initValue": "window",
         "options": [
           { "label": "FygoOS window", "value": "window" },
           { "label": "New browser tab", "value": "tab" }
         ]
-      },
-      {
-        "type": "tips",
-        "helpText": "Reverse proxy: turn on External access, point the proxy to http://&lt;NAS IP&gt;:&lt;port&gt;, keep the Host header (nginx: proxy_set_header Host $host) and don't buffer responses (nginx: proxy_buffering off) so live updates work. Changes apply within 5 seconds, no restart needed."
       }
     ]
   }

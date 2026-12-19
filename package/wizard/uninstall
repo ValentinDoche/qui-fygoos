@@ -1,0 +1,18 @@
+[
+  {
+    "stepTitle": "Uninstall qui",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_delete_data",
+        "label": "qui data",
+        "helpText": "Your qui account, qBittorrent instances, settings and backups.",
+        "initValue": "false",
+        "options": [
+          { "label": "Keep it for a future reinstall", "value": "false" },
+          { "label": "Delete it (cannot be undone)", "value": "true" }
+        ]
+      }
+    ]
+  }
+]

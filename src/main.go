@@ -10,7 +10,9 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"io"
 	"flag"
 	"log"
 	"net"
@@ -32,17 +34,89 @@ var (
 	settings = flag.String("settings", "settings", "settings file (port_access=, port=)")
 )
 
+// themeScript makes qui's "System" theme mode follow the FygoOS theme when qui
+// runs in a FygoOS window. FygoOS sets theme-mode="dark" on its <body>; the
+// gateway makes the window same-origin, so we can read and watch it. The
+// script replaces the "(prefers-color-scheme: dark)" media query with one
+// driven by that attribute, and picks "System" when no mode was chosen yet.
+// Outside FygoOS (external port) it does nothing.
+const themeScript = `(function () {
+  var body;
+  try { if (window.parent !== window) body = window.parent.document.body; } catch (e) {}
+  if (!body) return;
+  var QUERY = "(prefers-color-scheme: dark)";
+  var listeners = [];
+  var mql = {
+    media: QUERY,
+    onchange: null,
+    get matches() { return body.getAttribute("theme-mode") === "dark"; },
+    addEventListener: function (t, f) { if (t === "change") listeners.push(f); },
+    removeEventListener: function (t, f) { listeners = listeners.filter(function (g) { return g !== f; }); },
+    addListener: function (f) { listeners.push(f); },
+    removeListener: function (f) { listeners = listeners.filter(function (g) { return g !== f; }); },
+    dispatchEvent: function () { return true; }
+  };
+  var native = window.matchMedia.bind(window);
+  window.matchMedia = function (q) {
+    return q.replace(/\s+/g, " ").trim() === QUERY ? mql : native(q);
+  };
+  var last = mql.matches;
+  new MutationObserver(function () {
+    var now = mql.matches;
+    if (now === last) return;
+    last = now;
+    var ev = { matches: now, media: QUERY };
+    listeners.slice().forEach(function (f) { f(ev); });
+    if (typeof mql.onchange === "function") mql.onchange(ev);
+  }).observe(body, { attributes: true, attributeFilter: ["theme-mode"] });
+  try { if (!localStorage.getItem("theme")) localStorage.setItem("theme", "system"); } catch (e) {}
+})();
+`
+
 func handler() http.Handler {
+	base := strings.TrimSuffix(*prefix, "/")
+	scriptPath := base + "/__fygoos/theme.js"
+	tag := []byte(`<script src="` + scriptPath + `"></script>`)
+
 	proxy := httputil.NewSingleHostReverseProxy(&url.URL{Scheme: "http", Host: *target})
 	proxy.FlushInterval = -1 // stream SSE live updates
 	proxy.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
 		http.Error(w, "qui is starting, try again in a few seconds.", http.StatusBadGateway)
 	}
-	base := strings.TrimSuffix(*prefix, "/")
+	// Load the theme script first in every HTML page, before qui's own code.
+	proxy.ModifyResponse = func(resp *http.Response) error {
+		if !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") || resp.Header.Get("Content-Encoding") != "" {
+			return nil
+		}
+		b, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil {
+			return err
+		}
+		if i := bytes.Index(bytes.ToLower(b), []byte("<head>")); i >= 0 {
+			i += len("<head>")
+			b = append(b[:i:i], append(tag, b[i:]...)...)
+		}
+		resp.Body = io.NopCloser(bytes.NewReader(b))
+		resp.ContentLength = int64(len(b))
+		resp.Header.Set("Content-Length", strconv.Itoa(len(b)))
+		return nil
+	}
+
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != base && !strings.HasPrefix(r.URL.Path, base+"/") {
 			r.URL.Path = base + r.URL.Path
 			r.URL.RawPath = ""
+		}
+		if r.URL.Path == scriptPath {
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-cache")
+			io.WriteString(w, themeScript)
+			return
+		}
+		// Get HTML uncompressed so the script tag can be added.
+		if strings.Contains(r.Header.Get("Accept"), "text/html") {
+			r.Header.Del("Accept-Encoding")
 		}
 		proxy.ServeHTTP(w, r)
 	})

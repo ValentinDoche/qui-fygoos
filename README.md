@@ -8,6 +8,8 @@
 
 [![Release](https://img.shields.io/github/v/release/ValentinDoche/qui-fygoos?include_prereleases&label=release)](../../releases/latest)
 
+<img src="docs/screenshots/hero.png" width="860" alt="qui running in a FygoOS window">
+
 </div>
 
 ## Features
@@ -15,6 +17,7 @@
 - **Opens in a FygoOS window** through the system gateway: no port to open, FygoOS login required, then qui's own login.
 - **Optional external access** on a port, for other devices, remote access or a reverse proxy. Turn it on and change the port in the app settings; changes apply within 5 seconds.
 - **No Docker**: the official qui binary plus a small gateway proxy. One package for ARM64 and x86-64.
+- **Follows the FygoOS theme**: with qui's theme mode on **System**, the window switches between light and dark with FygoOS.
 - **Updates through the package**: qui's built-in updater is turned off so the App Center version always matches. New qui releases are detected automatically and shipped as new packages.
 - **Admin-only** desktop entry.
 
@@ -30,7 +33,18 @@
 
 ## External access
 
-The desktop window uses the FygoOS gateway at `/app/qui/`, so no port is needed. To reach qui from another device or through a reverse proxy, open **App Settings → Settings → Edit**, turn on **External access** and pick a port (default 7476).
+The desktop window uses the FygoOS gateway at `/app/qui/`, so no port is needed. To reach qui from another device or through a reverse proxy, open **App Settings → Settings → Edit**, turn on **External access** and pick a port (default 7476). Changes apply within 5 seconds.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/settings.png" alt="External access settings"></td>
+    <td><img src="docs/screenshots/settings-general.png" alt="Gateway access path, admin only"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>External access and port</sub></td>
+    <td align="center"><sub>Gateway path, admin only</sub></td>
+  </tr>
+</table>
 
 Behind a reverse proxy, point it to `http://<NAS IP>:<port>`, keep the `Host` header (nginx: `proxy_set_header Host $host`) and don't buffer responses (nginx: `proxy_buffering off`) so live updates work. Over HTTPS, you can also turn on secure cookies in qui (`sessionCookieSecure`).
 

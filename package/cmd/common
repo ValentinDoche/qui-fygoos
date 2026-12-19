@@ -26,6 +26,31 @@ pid_of() {
   esac
 }
 
+# qui's data (config, database, backups, log) lives in the "qui" shared folder,
+# visible in Files. Falls back to TRIM_PKGVAR if the share is missing.
+data_dir() {
+  local d
+  for d in $(printf '%s' "${TRIM_DATA_SHARE_PATHS:-}" | tr ':' ' ') \
+    "/var/apps/${TRIM_APPNAME:-qui}/shares/qui" "/var/apps/${TRIM_APPNAME:-qui}/share/qui"; do
+    case "$d" in */qui) [ -d "$d" ] && { echo "$d"; return; } ;; esac
+  done
+  echo "${TRIM_PKGVAR}"
+}
+
+# Move data from TRIM_PKGVAR (packages up to 1.39.0-1) to the shared folder.
+migrate_data() {
+  local dest="$1" f
+  [ "$dest" = "${TRIM_PKGVAR}" ] && return 0
+  [ -e "${TRIM_PKGVAR}/qui.db" ] && [ ! -e "$dest/qui.db" ] || return 0
+  for f in "${TRIM_PKGVAR}"/* "${TRIM_PKGVAR}"/.[!.]*; do
+    [ -e "$f" ] || continue
+    case "${f##*/}" in
+      settings|*.pid|gateway.log|qui.out) ;;
+      *) mv -f "$f" "$dest/" || fail "Cannot move qui's data to $dest." ;;
+    esac
+  done
+}
+
 setting() { sed -n "s/^$1=//p" "${SETTINGS}" 2>/dev/null; }
 
 port_in_use() {

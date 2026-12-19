@@ -81,7 +81,7 @@ qui can't listen on a Unix socket, which the FygoOS gateway needs. So qui listen
 | `package/app/ui/config` | Desktop entry using the FygoOS gateway (`/app/qui`). |
 | `tools/fixperms.py` | Sets file owners and modes in the `.fpk` (needed when building on Windows). |
 
-qui's data (account, instances, database, backups) is kept in the app's data folder and survives updates.
+qui's data (account, instances, database, backups, log) is kept in the `qui` shared folder, visible in Files, and survives updates.
 
 ## Credits
 

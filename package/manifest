@@ -11,4 +11,4 @@ desktop_uidir=ui
 desktop_applaunchname=qui.main
 checkport=false
 ctl_stop=true
-changelog=The port now always answers on the NAS itself, so other apps can use the qui API; External access opens it to the network. With External access on, the desktop icon can open a new browser tab.
+changelog=The port now always answers on the NAS itself, so other apps can use the qui API; External access opens it to the network. With External access on, the desktop icon can open a new browser tab. qui's data now lives in a "qui" shared folder, visible in Files.

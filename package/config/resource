@@ -1,1 +1,7 @@
-{}
+{
+  "data-share": {
+    "shares": [
+      { "name": "qui", "permission": { "rw": ["qui"] } }
+    ]
+  }
+}

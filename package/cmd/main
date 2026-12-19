@@ -4,18 +4,20 @@
 start_qui() {
   pid_of qui >/dev/null && return 0
   port_in_use "$QUI_PORT" && fail "Port $QUI_PORT is already used on the NAS; qui needs it internally."
+  local data; data="$(data_dir)"
+  migrate_data "$data"
   # Updates come with the package: qui's own updater is turned off.
   QUI__HOST=127.0.0.1 QUI__PORT="$QUI_PORT" QUI__BASE_URL=/app/qui/ \
   QUI__CHECK_FOR_UPDATES=false QUI__DISABLE_SELF_UPDATE=true \
-    nohup "${TRIM_APPDEST}/bin/qui-$(arch)" serve --config-dir "${TRIM_PKGVAR}" \
-    --log-path "${TRIM_PKGVAR}/qui.log" >> "${TRIM_PKGVAR}/qui.out" 2>&1 &
+    nohup "${TRIM_APPDEST}/bin/qui-$(arch)" serve --config-dir "$data" \
+    --log-path "$data/qui.log" >> "${TRIM_PKGVAR}/qui.out" 2>&1 &
   echo $! > "${TRIM_PKGVAR}/qui.pid"
   for _ in $(seq 1 30); do
     port_in_use "$QUI_PORT" && return 0
     kill -0 "$(cat "${TRIM_PKGVAR}/qui.pid")" 2>/dev/null || break
     sleep 1
   done
-  fail "qui did not start. See ${TRIM_PKGVAR}/qui.log."
+  fail "qui did not start. See $data/qui.log."
 }
 
 start_gateway() {

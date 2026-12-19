@@ -29,8 +29,9 @@ pid_of() {
 # qui's data (config, database, backups, log) lives in the "qui" shared folder,
 # visible in Files. Falls back to TRIM_PKGVAR if the share is missing.
 data_dir() {
-  local d
-  for d in $(printf '%s' "${TRIM_DATA_SHARE_PATHS:-}" | tr ':' ' ') \
+  local d shares=()
+  IFS=: read -ra shares <<< "${TRIM_DATA_SHARE_PATHS:-}"
+  for d in "${shares[@]}" \
     "/var/apps/${TRIM_APPNAME:-qui}/shares/qui" "/var/apps/${TRIM_APPNAME:-qui}/share/qui"; do
     case "$d" in */qui) [ -d "$d" ] && { echo "$d"; return; } ;; esac
   done

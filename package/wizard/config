@@ -1,0 +1,32 @@
+[
+  {
+    "stepTitle": "External access",
+    "items": [
+      {
+        "type": "switch",
+        "field": "wizard_port_access",
+        "label": "External access",
+        "helpText": "Opens qui on the port below, for other devices, remote access or a reverse proxy. qui keeps asking for its own login.",
+        "initValue": "false"
+      },
+      {
+        "type": "text",
+        "field": "wizard_port",
+        "label": "Port",
+        "helpText": "Used only when external access is on. It must be free on the NAS.",
+        "initValue": "7476",
+        "rules": [
+          { "required": true, "message": "Enter a port" },
+          {
+            "pattern": "^(102[4-9]|10[3-9][0-9]|1[1-9][0-9]{2}|[2-9][0-9]{3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+            "message": "Use a port between 1024 and 65535"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "Reverse proxy: point it to http://<NAS IP>:<port>, keep the Host header (nginx: proxy_set_header Host $host) and don't buffer responses (nginx: proxy_buffering off) so live updates work. Changes apply within 5 seconds, no restart needed."
+      }
+    ]
+  }
+]

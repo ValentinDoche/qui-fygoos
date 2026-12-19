@@ -1,19 +1,12 @@
 [
   {
-    "stepTitle": "External access",
+    "stepTitle": "Access",
     "items": [
-      {
-        "type": "switch",
-        "field": "wizard_port_access",
-        "label": "External access",
-        "helpText": "Opens qui on the port below, for other devices, remote access or a reverse proxy. qui keeps asking for its own login.",
-        "initValue": "false"
-      },
       {
         "type": "text",
         "field": "wizard_port",
         "label": "Port",
-        "helpText": "Used only when external access is on. It must be free on the NAS.",
+        "helpText": "qui's port. It must be free on the NAS. Other apps on the NAS can always reach qui's API at http://127.0.0.1:&lt;port&gt;.",
         "initValue": "7476",
         "rules": [
           { "required": true, "message": "Enter a port" },
@@ -24,8 +17,26 @@
         ]
       },
       {
+        "type": "switch",
+        "field": "wizard_port_access",
+        "label": "External access",
+        "helpText": "Off: the port only answers on the NAS itself. On: other devices, remote access or a reverse proxy can reach qui on this port. qui keeps asking for its own login.",
+        "initValue": "false"
+      },
+      {
+        "type": "radio",
+        "field": "wizard_open_mode",
+        "label": "Desktop icon opens",
+        "helpText": "New browser tab needs External access; without it the icon opens a FygoOS window.",
+        "initValue": "window",
+        "options": [
+          { "label": "FygoOS window", "value": "window" },
+          { "label": "New browser tab", "value": "tab" }
+        ]
+      },
+      {
         "type": "tips",
-        "helpText": "Reverse proxy: point it to http://<NAS IP>:<port>, keep the Host header (nginx: proxy_set_header Host $host) and don't buffer responses (nginx: proxy_buffering off) so live updates work. Changes apply within 5 seconds, no restart needed."
+        "helpText": "Reverse proxy: turn on External access, point the proxy to http://&lt;NAS IP&gt;:&lt;port&gt;, keep the Host header (nginx: proxy_set_header Host $host) and don't buffer responses (nginx: proxy_buffering off) so live updates work. Changes apply within 5 seconds, no restart needed."
       }
     ]
   }

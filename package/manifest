@@ -1,0 +1,14 @@
+appname=qui
+version=1.39.0-1
+display_name=qui
+desc=Fast web UI for qBittorrent: manage multiple instances, automate torrent workflows and cross-seed across trackers. Using a reverse proxy? Turn on External access in the app settings.
+source=thirdparty
+platform=all
+maintainer=autobrr
+maintainer_url=https://getqui.com
+distributor=ValentinD
+desktop_uidir=ui
+desktop_applaunchname=qui.main
+checkport=false
+ctl_stop=true
+changelog=First FygoOS package of qui 1.39.0. Opens in a FygoOS window; optional external access on a port, set in the app settings.

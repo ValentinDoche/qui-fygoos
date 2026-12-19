@@ -1,0 +1,60 @@
+#!/bin/bash
+. "$(dirname "$0")/common"
+
+start_qui() {
+  pid_of qui >/dev/null && return 0
+  port_in_use "$QUI_PORT" && fail "Port $QUI_PORT is already used on the NAS; qui needs it internally."
+  # Updates come with the package: qui's own updater is turned off.
+  QUI__HOST=127.0.0.1 QUI__PORT="$QUI_PORT" QUI__BASE_URL=/app/qui/ \
+  QUI__CHECK_FOR_UPDATES=false QUI__DISABLE_SELF_UPDATE=true \
+    nohup "${TRIM_APPDEST}/bin/qui-$(arch)" serve --config-dir "${TRIM_PKGVAR}" \
+    --log-path "${TRIM_PKGVAR}/qui.log" >> "${TRIM_PKGVAR}/qui.out" 2>&1 &
+  echo $! > "${TRIM_PKGVAR}/qui.pid"
+  for _ in $(seq 1 30); do
+    port_in_use "$QUI_PORT" && return 0
+    kill -0 "$(cat "${TRIM_PKGVAR}/qui.pid")" 2>/dev/null || break
+    sleep 1
+  done
+  fail "qui did not start. See ${TRIM_PKGVAR}/qui.log."
+}
+
+start_gateway() {
+  pid_of gateway >/dev/null && return 0
+  nohup "${TRIM_APPDEST}/bin/gateway-$(arch)" -socket "${TRIM_APPDEST}/app.sock" \
+    -prefix /app/qui -target "127.0.0.1:${QUI_PORT}" -settings "${SETTINGS}" \
+    >> "${TRIM_PKGVAR}/gateway.log" 2>&1 &
+  echo $! > "${TRIM_PKGVAR}/gateway.pid"
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [ -S "${TRIM_APPDEST}/app.sock" ] && return 0
+    kill -0 "$(cat "${TRIM_PKGVAR}/gateway.pid")" 2>/dev/null || break
+    sleep 1
+  done
+  fail "The gateway did not start. See ${TRIM_PKGVAR}/gateway.log."
+}
+
+stop_one() {
+  local pid; pid="$(pid_of "$1")" || { rm -f "${TRIM_PKGVAR}/$1.pid"; return 0; }
+  kill -TERM "$pid"
+  for _ in $(seq 1 15); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+  kill -KILL "$pid" 2>/dev/null
+  rm -f "${TRIM_PKGVAR}/$1.pid"
+}
+
+case "$1" in
+  start)
+    [ -n "$(arch)" ] || fail "Unsupported architecture: $(uname -m)."
+    mkdir -p "${TRIM_PKGVAR}"
+    start_qui
+    start_gateway
+    ;;
+  stop)
+    stop_one gateway
+    stop_one qui
+    ;;
+  status)
+    pid_of qui >/dev/null && pid_of gateway >/dev/null && exit 0
+    exit 3
+    ;;
+  *) fail "Unknown command: $1" ;;
+esac
+exit 0

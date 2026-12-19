@@ -1,0 +1,56 @@
+#!/bin/bash
+# qui listens on localhost only; the gateway proxy serves the FygoOS window
+# (Unix socket) and the optional external port.
+QUI_PORT=47476
+SETTINGS="${TRIM_PKGVAR}/settings"
+
+# Show a message to the user and abort.
+fail() { echo "$1" > "$TRIM_TEMP_LOGFILE"; exit 1; }
+
+arch() {
+  case "$(uname -m)" in
+    aarch64|arm64) echo arm64 ;;
+    x86_64|amd64)  echo amd64 ;;
+  esac
+}
+
+# Print the PID of a component (qui or gateway) if it is running and really is
+# our binary.
+pid_of() {
+  local pid
+  pid="$(head -n 1 "${TRIM_PKGVAR}/$1.pid" 2>/dev/null | tr -d '[:space:]')"
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 1
+  case "$(readlink -f "/proc/${pid}/exe" 2>/dev/null)" in
+    "${TRIM_APPDEST}/bin/$1-"*) echo "$pid" ;;
+    *) return 1 ;;
+  esac
+}
+
+setting() { sed -n "s/^$1=//p" "${SETTINGS}" 2>/dev/null; }
+
+port_in_use() {
+  ss -Hltn "( sport = :$1 )" 2>/dev/null | grep -q .
+}
+
+# Save the wizard values for the gateway, which re-reads them every 5 s.
+write_settings() {
+  local access="false" port="${wizard_port:-7476}"
+  [ "${wizard_port_access:-false}" = "true" ] && access="true"
+  case "$port" in
+    ''|*[!0-9]*) fail "The port must be a number between 1024 and 65535." ;;
+  esac
+  [ "$port" -ge 1024 ] && [ "$port" -le 65535 ] \
+    || fail "The port must be a number between 1024 and 65535."
+  [ "$port" -ne "$QUI_PORT" ] || fail "Port $QUI_PORT is used internally by qui. Choose another one."
+
+  # Only check ports we are not already listening on.
+  if [ "$access" = "true" ] \
+    && ! { [ "$(setting port_access)" = "true" ] && [ "$(setting port)" = "$port" ]; } \
+    && port_in_use "$port"; then
+    fail "Port $port is already used on the NAS. Choose another one."
+  fi
+
+  mkdir -p "${TRIM_PKGVAR}" \
+    && printf 'port_access=%s\nport=%s\n' "$access" "$port" > "${SETTINGS}" \
+    || fail "Cannot write ${SETTINGS}."
+}

@@ -1,5 +1,5 @@
 appname=qui
-version=1.39.0-1
+version=1.39.0-2
 display_name=qui
 desc=Fast web UI for qBittorrent: manage multiple instances, automate torrent workflows and cross-seed across trackers.
 source=thirdparty
@@ -11,4 +11,4 @@ desktop_uidir=ui
 desktop_applaunchname=qui.main
 checkport=false
 ctl_stop=true
-changelog=First FygoOS package of qui 1.39.0. Opens in a FygoOS window; optional external access on a port, set in the app settings.
+changelog=The port now always answers on the NAS itself, so other apps can use the qui API; External access opens it to the network. With External access on, the desktop icon can open a new browser tab.

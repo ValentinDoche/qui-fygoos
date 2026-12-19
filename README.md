@@ -15,7 +15,8 @@
 ## Features
 
 - **Opens in a FygoOS window** through the system gateway: no port to open, FygoOS login required, then qui's own login.
-- **Optional external access** on a port, for other devices, remote access or a reverse proxy. Turn it on and change the port in the app settings; changes apply within 5 seconds.
+- **API for other apps on the NAS** at `http://127.0.0.1:<port>`, always on.
+- **Optional external access** on the same port, for other devices, remote access or a reverse proxy, and the choice to open the desktop icon in a FygoOS window or a new browser tab. Changes apply within 5 seconds.
 - **No Docker**: the official qui binary plus a small gateway proxy. One package for ARM64 and x86-64.
 - **Follows the FygoOS theme**: with qui's theme mode on **System**, the window switches between light and dark with FygoOS.
 - **Updates through the package**: qui's built-in updater is turned off so the App Center version always matches. New qui releases are detected automatically and shipped as new packages.
@@ -31,9 +32,14 @@
 <img src="docs/screenshots/app-center-1.39.0-1.png" width="720" alt="qui installed in the FygoOS App Center">
 </div>
 
-## External access
+## Port and external access
 
-The desktop window uses the FygoOS gateway at `/app/qui/`, so no port is needed. To reach qui from another device or through a reverse proxy, open **App Settings → Settings → Edit**, turn on **External access** and pick a port (default 7476). Changes apply within 5 seconds.
+The desktop window uses the FygoOS gateway at `/app/qui/`, so it needs no port. qui also has a port (default 7476), set in **App Settings → Settings → Edit**:
+
+- **External access off**: the port only answers on the NAS itself. Other apps on the NAS can use qui's API at `http://127.0.0.1:<port>`.
+- **External access on**: other devices, remote access or a reverse proxy can reach qui on the port. You can then choose whether the desktop icon opens a FygoOS window or a new browser tab.
+
+Changes apply within 5 seconds.
 
 <table>
   <tr>

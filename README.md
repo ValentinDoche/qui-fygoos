@@ -24,6 +24,10 @@
 2. In FygoOS, open **App Center → Manual install** and pick the file. The package is unsigned, so FygoOS shows a warning.
 3. Open **qui** from the desktop and create your qui account.
 
+<div align="center">
+<img src="docs/screenshots/app-center-1.39.0-1.png" width="720" alt="qui installed in the FygoOS App Center">
+</div>
+
 ## External access
 
 The desktop window uses the FygoOS gateway at `/app/qui/`, so no port is needed. To reach qui from another device or through a reverse proxy, open **App Settings → Settings → Edit**, turn on **External access** and pick a port (default 7476).

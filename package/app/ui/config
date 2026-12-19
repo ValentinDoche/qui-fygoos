@@ -1,0 +1,15 @@
+{
+  ".url": {
+    "qui.main": {
+      "title": "qui",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/qui",
+      "gatewaySocket": "app.sock",
+      "url": "/app/qui/",
+      "allUsers": false,
+      "control": { "accessPerm": "readonly" }
+    }
+  }
+}

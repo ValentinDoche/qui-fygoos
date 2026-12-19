@@ -41,14 +41,39 @@ data_dir() {
 migrate_data() {
   local dest="$1" f
   [ "$dest" = "${TRIM_PKGVAR}" ] && return 0
-  [ -e "${TRIM_PKGVAR}/qui.db" ] && [ ! -e "$dest/qui.db" ] || return 0
+  [ -L "$dest" ] && fail "Cannot move qui's data to $dest: it is a symbolic link."
+  [ -f "${TRIM_PKGVAR}/qui.db" ] && [ ! -L "${TRIM_PKGVAR}/qui.db" ] \
+    && [ ! -e "$dest/qui.db" ] && [ ! -L "$dest/qui.db" ] || return 0
   for f in "${TRIM_PKGVAR}"/* "${TRIM_PKGVAR}"/.[!.]*; do
-    [ -e "$f" ] || continue
+    [ -e "$f" ] && [ ! -L "$f" ] || continue
     case "${f##*/}" in
       settings|*.pid|gateway.log|qui.out) ;;
-      *) mv -f "$f" "$dest/" || fail "Cannot move qui's data to $dest." ;;
+      *)
+        [ -L "$dest/${f##*/}" ] && fail "Cannot move qui's data: $dest/${f##*/} is a symbolic link."
+        mv -fT "$f" "$dest/${f##*/}" || fail "Cannot move qui's data to $dest." ;;
     esac
   done
+}
+
+# Write stdin to a file through a temporary file in the same folder, then
+# rename it, so a symlink planted in its place is replaced, never followed.
+# Refuses a symlink; writes in place if the folder is not writable.
+safe_write() {
+  local dest="$1" tmp
+  [ -L "$dest" ] && return 1
+  tmp="$(mktemp "${dest}.XXXXXX" 2>/dev/null)" || { cat > "$dest"; return; }
+  if cat > "$tmp" && chmod 644 "$tmp" && mv -f "$tmp" "$dest"; then
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
+# Logs are appended to: drop a symlink planted in their place.
+drop_symlinks() {
+  local f
+  for f in "$@"; do [ -L "$f" ] && rm -f "$f"; done
+  return 0
 }
 
 setting() { sed -n "s/^$1=//p" "${SETTINGS}" 2>/dev/null; }
@@ -69,7 +94,7 @@ write_entry() {
   else
     open="\"type\": \"iframe\", \"protocol\": \"\", \"gatewayPrefix\": \"/app/qui\", \"gatewaySocket\": \"app.sock\", \"url\": \"/app/qui/\""
   fi
-  cat > "${TRIM_APPDEST}/ui/config" <<EOF || fail "Cannot update the desktop entry."
+  safe_write "${TRIM_APPDEST}/ui/config" <<EOF || fail "Cannot update the desktop entry."
 {
   ".url": {
     "qui.main": {
@@ -105,7 +130,7 @@ write_settings() {
   fi
 
   mkdir -p "${TRIM_PKGVAR}" \
-    && printf 'port_access=%s\nport=%s\nopen_mode=%s\n' "$access" "$port" "$mode" > "${SETTINGS}" \
+    && printf 'port_access=%s\nport=%s\nopen_mode=%s\n' "$access" "$port" "$mode" | safe_write "${SETTINGS}" \
     || fail "Cannot write ${SETTINGS}."
   write_entry
 }

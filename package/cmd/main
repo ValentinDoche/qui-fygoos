@@ -47,6 +47,7 @@ case "$1" in
   start)
     [ -n "$(arch)" ] || fail "Unsupported architecture: $(uname -m)."
     mkdir -p "${TRIM_PKGVAR}"
+    drop_symlinks "${TRIM_PKGVAR}/gateway.log" "${TRIM_PKGVAR}/qui.out"
     start_qui
     start_gateway
     ;;

@@ -52,6 +52,12 @@ Changes apply within 5 seconds.
   </tr>
 </table>
 
+### Security
+
+- The FygoOS window runs on the FygoOS origin: a flaw in qui's web UI could act with your FygoOS session. The gateway enforces a Content-Security-Policy that blocks injected scripts, which reduces but does not remove that risk.
+- The new browser tab is plain HTTP. Beyond your LAN, put HTTPS in front with a reverse proxy.
+- qui's database (`qui.db`, with your instances and their passwords) is in the `qui` shared folder: anyone who can open that folder in Files can read it.
+
 Behind a reverse proxy, point it to `http://<NAS IP>:<port>`, keep the `Host` header (nginx: `proxy_set_header Host $host`) and don't buffer responses (nginx: `proxy_buffering off`) so live updates work. Over HTTPS, you can also turn on secure cookies in qui (`sessionCookieSecure`).
 
 ## Updates

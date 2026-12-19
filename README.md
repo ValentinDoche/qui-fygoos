@@ -1,0 +1,64 @@
+<div align="center">
+
+<img src="package/ICON_256.PNG" width="96" alt="qui icon">
+
+# qui for FygoOS
+
+[qui](https://getqui.com), the fast qBittorrent web UI, packaged for the FygoOS (fnOS) App Center.
+
+[![Release](https://img.shields.io/github/v/release/ValentinDoche/qui-fygoos?include_prereleases&label=release)](../../releases/latest)
+
+</div>
+
+## Features
+
+- **Opens in a FygoOS window** through the system gateway: no port to open, FygoOS login required, then qui's own login.
+- **Optional external access** on a port, for other devices, remote access or a reverse proxy. Turn it on and change the port in the app settings; changes apply within 5 seconds.
+- **No Docker**: the official qui binary plus a small gateway proxy. One package for ARM64 and x86-64.
+- **Updates through the package**: qui's built-in updater is turned off so the App Center version always matches. New qui releases are detected automatically and shipped as new packages.
+- **Admin-only** desktop entry.
+
+## Install
+
+1. Download `qui.fpk` from the [latest release](../../releases/latest), or [build it](#build).
+2. In FygoOS, open **App Center → Manual install** and pick the file. The package is unsigned, so FygoOS shows a warning.
+3. Open **qui** from the desktop and create your qui account.
+
+## External access
+
+The desktop window uses the FygoOS gateway at `/app/qui/`, so no port is needed. To reach qui from another device or through a reverse proxy, open **App Settings → Settings → Edit**, turn on **External access** and pick a port (default 7476).
+
+Behind a reverse proxy, point it to `http://<NAS IP>:<port>`, keep the `Host` header (nginx: `proxy_set_header Host $host`) and don't buffer responses (nginx: `proxy_buffering off`) so live updates work. Over HTTPS, you can also turn on secure cookies in qui (`sessionCookieSecure`).
+
+## Updates
+
+qui has a built-in updater that replaces its own binary. In this package it's turned off (`QUI__CHECK_FOR_UPDATES=false`, `QUI__DISABLE_SELF_UPDATE=true`): the binary lives in the package and is replaced when you install a newer package, so the App Center version stays right. A GitHub workflow checks for new qui releases every 8 hours and opens an issue when one is out.
+
+## Build
+
+Requirements: Go, Python 3, curl and [fnpack](https://developer.fnnas.com/docs/cli/fnpack/).
+
+```bash
+FNPACK=/path/to/fnpack ./build.sh
+```
+
+The script downloads the qui release matching `version` in `package/manifest`, checks it against the release checksums, compiles the gateway and packs `dist/qui.fpk` (unsigned, for local install).
+
+## How it works
+
+qui can't listen on a Unix socket, which the FygoOS gateway needs. So qui listens on `127.0.0.1:47476` with `baseUrl=/app/qui/`, and the gateway proxy (`src/`) forwards to it from the gateway socket and, when external access is on, from the chosen port. qui itself is never exposed directly.
+
+| Path | Content |
+|---|---|
+| `src/` | Gateway proxy (Go). Streams responses so qui's live updates (SSE) work. |
+| `package/manifest` | App metadata. |
+| `package/cmd/` | Lifecycle scripts. `main` starts, stops and checks qui and the proxy; the callbacks save the settings; uninstall can delete qui's data. |
+| `package/wizard/` | Install, settings and uninstall forms. |
+| `package/app/ui/config` | Desktop entry using the FygoOS gateway (`/app/qui`). |
+| `tools/fixperms.py` | Sets file owners and modes in the `.fpk` (needed when building on Windows). |
+
+qui's data (account, instances, database, backups) is kept in the app's data folder and survives updates.
+
+## Credits
+
+[qui](https://github.com/autobrr/qui) by autobrr, GPL-2.0. This package ships the unmodified official release binaries; their source is at https://github.com/autobrr/qui. The icon is qui's. This repository adds the FygoOS packaging and the gateway proxy.

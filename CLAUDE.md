@@ -1,0 +1,66 @@
+# qui-fygoos
+
+qui (web UI for qBittorrent) packaged for FygoOS (fnOS), native, no Docker. Repo https://github.com/ValentinDoche/qui-fygoos, branch `main`. Follows the common package base (`../CLAUDE.md`), restated here with this project's values. Template for new apps.
+
+## Conventions
+
+- English everywhere (code, commits, README, package texts). One commit per feature. No Co-Authored-By or other attribution line.
+- LF line endings (scripts in CRLF break on the NAS). On Windows, Python writes with `newline='\n'`, `encoding='utf-8'`.
+- Push only when asked. Releases only through CI: push tag `v<manifest version>`; `.github/workflows/release.yml` lints, builds, runs `tests/integration.sh` and publishes `dist/qui.fpk` only if everything passes (see `../CLAUDE.md`).
+- Never change the gateway-fygoos sources from here; report what the gateway lacks.
+- `.gitignore`: `dist/`, `.cache/`, `*.fpk`, `package/app/{bin,licenses}/`.
+
+## Manifest
+
+- `appname=qui`, `version=<qui x.y.z>-<r>` (currently `1.39.0-2`).
+- `maintainer=autobrr`, `maintainer_url=https://getqui.com`, `distributor=ValentinD`.
+- `checkport=false`, no `service_port`, `ctl_stop=true`, `platform=all` (one package, arm64 + amd64 binaries).
+- `desc`: one sentence plus the reverse proxy note (keep `Host`, `proxy_buffering off` for live updates).
+
+## Upstream binary
+
+- `build.sh` downloads `qui_<version>_linux_{arm64,x86_64}.tar.gz` from the GitHub release `v<version>`, checks them against the release's `checksums.txt`, caches them in `.cache/<version>`, installs `package/app/bin/qui-{arm64,amd64}`. `LICENSE` and `THIRD_PARTY_NOTICES` copied to `app/licenses/`.
+- qui's updater is off: `QUI__CHECK_FOR_UPDATES=false`, `QUI__DISABLE_SELF_UPDATE=true`.
+- `.github/workflows/check-upstream.yml`: every 8 h from midnight Paris (`0 23,7,15 * * *`), opens an issue assigned to the owner when `autobrr/qui` has a newer release.
+
+## Access: socket, port, External access, Window / New tab
+
+- qui listens on `127.0.0.1:47476` with base URL `/app/qui/` (`QUI__HOST`, `QUI__PORT`, `QUI__BASE_URL`). The gateway (gateway-fygoos command, pinned in `src/go.mod`) listens on `${TRIM_APPDEST}/app.sock` and on the chosen port (default 7476): `127.0.0.1` when External access is off, all addresses otherwise. Settings re-read every 5 s.
+- Gateway flags: `-csp enforce`, `-theme -theme-storage theme=system` (qui's theme defaults to "system", which then follows FygoOS), `-unavailable "qui is starting, try again in a few seconds."`.
+- `$TRIM_PKGVAR/settings`: `port_access=`, `port=`, `open_mode=window|tab`, written by `write_settings` (`cmd/common`) from `install_callback` and `config_callback`. Port checked: 1024-65535, not 47476, free unless already held by our gateway.
+- `write_entry` rewrites `${TRIM_APPDEST}/ui/config`: gateway iframe (`gatewayPrefix=/app/qui`, `gatewaySocket=app.sock`) or, with External access + `open_mode=tab`, `"type":"url","protocol":"http","port":"<port>"`. `upgrade_callback` calls it again.
+- `safe_write` for every file the scripts write (temp file + `mv -f`, refuses symlinks).
+- Admin-only desktop entry (`allUsers:false`, `accessPerm:readonly`).
+
+## Forms
+
+- `wizard/install`: short `tips`, switch `wizard_port_access`, text `wizard_port`.
+- `wizard/config`: `wizard_port`, switch `wizard_port_access`, radio `wizard_open_mode` "Desktop icon opens".
+- `wizard/uninstall`: keep / delete data. `wizard/upgrade`: notice.
+- Short plain helpText, no HTML entities, no over-explaining.
+
+## Data
+
+- Shared folder `qui` (`config/resource` `data-share`, rw for `qui`): `qui.db`, `config.toml`, `qui.log` (`serve --config-dir <share> --log-path <share>/qui.log`). `data_dir` splits `TRIM_DATA_SHARE_PATHS` with `IFS=: read -ra`, falls back to `TRIM_PKGVAR`.
+- `migrate_data`: older packages kept data in `TRIM_PKGVAR`; at start, if the share has no `qui.db`, everything except `settings`, PID files and logs moves there (refuses symlinks).
+- `TRIM_PKGVAR`: `settings`, PID files, `gateway.log`, `qui.out`.
+
+## Build and tests
+
+```bash
+FNPACK=/d/Projects/NAS/fpk/tools/fnpack.exe bash build.sh
+MSYS_NO_PATHCONV=1 wsl -d Debian --cd /mnt/d/Projects/NAS/fpk/qui-fygoos -- bash tests/integration.sh
+```
+
+- `tests/integration.sh [fpk]` (default `dist/qui.fpk`; `APP=qui PREFIX=/app/qui PORT=17476 SHARE=qui OK="200"`). CI runs it too.
+- `curl -m 5` everywhere; `pkill -x`, never `pkill -f` with a pattern contained in the command.
+- Final test on nas01 by the user before a release.
+
+## README
+
+Icon, title, one sentence, release badge only, screenshots in `docs/screenshots/` provided by the user (rename the file when a screenshot changes). Sections: Features, Install, Port and external access, Updates, Build, How it works, Credits.
+
+## Project specifics
+
+- Login-free window is possible (`QUI__AUTH_DISABLED` + acknowledgement + CIDRs + trusted proxies) but applies to every client, so it is not offered.
+- Update procedure: set `version=<x.y.z>-1` in the manifest, build (downloads and verifies), test in WSL, user test on nas01, release.

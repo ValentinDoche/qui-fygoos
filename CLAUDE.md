@@ -53,6 +53,7 @@ MSYS_NO_PATHCONV=1 wsl -d Debian --cd /mnt/d/Projects/NAS/fpk/qui-fygoos -- bash
 ```
 
 - `tests/integration.sh [fpk]` (default `dist/qui.fpk`; `APP=qui PREFIX=/app/qui PORT=17476 SHARE=qui OK="200"`). CI runs it too.
+- CI runs `tests/integration.sh` on x86-64 and on a native ARM64 runner (`ubuntu-24.04-arm`, job `test-arm64` in `release.yml`); both must pass before a release.
 - `curl -m 5` everywhere; `pkill -x`, never `pkill -f` with a pattern contained in the command.
 - Final test on nas01 by the user before a release.
 

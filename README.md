@@ -4,7 +4,7 @@
 
 # qui for FygoOS
 
-[qui](https://getqui.com), the fast qBittorrent web UI, packaged for the FygoOS (fnOS) App Center.
+[qui](https://getqui.com) is a fast web interface for qBittorrent. It can manage several qBittorrent installs in one place. This package installs it on FygoOS (fnOS), without Docker.
 
 [![Release](https://img.shields.io/github/v/release/ValentinDoche/qui-fygoos?include_prereleases&label=release)](../../releases/latest)
 
@@ -14,81 +14,109 @@
 
 ## Features
 
-- **Opens in a FygoOS window** through the system gateway: no port to open, FygoOS login required, then qui's own login.
-- **API for other apps on the NAS** at `http://127.0.0.1:<port>`, always on.
-- **Optional external access** on the same port, for other devices, remote access or a reverse proxy, and the choice to open the desktop icon in a FygoOS window or a new browser tab. Changes apply within 5 seconds.
-- **No Docker**: the official qui binary plus the shared FygoOS gateway. One package for ARM64 and x86-64.
-- **Follows the FygoOS theme**: with qui's theme mode on **System**, the window switches between light and dark with FygoOS.
-- **Updates through the package**: qui's built-in updater is turned off so the App Center version always matches. New qui releases are detected automatically and shipped as new packages.
-- **Admin-only** desktop entry.
+- Opens in a window on the FygoOS desktop, for administrators.
+- Closed to your network by default.
+- Can be opened to other devices if you want.
+- Follows the light or dark theme of FygoOS, when qui's theme mode is on **System**.
+- Works on ARM64 and x86-64 NAS, with the same package.
+- Keeps its data in a `qui` shared folder, visible in Files.
 
 ## Install
 
-1. Download `qui.fpk` from the [latest release](../../releases/latest), or [build it](#build).
-2. In FygoOS, open **App Center → Manual install** and pick the file. The package is unsigned, so FygoOS shows a warning.
-3. Open **qui** from the desktop and create your qui account.
-
-<div align="center">
-<img src="docs/screenshots/app-center-1.39.0-1.png" width="720" alt="qui installed in the FygoOS App Center">
-</div>
-
-## Port and external access
-
-The desktop window uses the FygoOS gateway at `/app/qui/`, so it needs no port. qui also has a port (default 7476), set in **App Settings → Settings → Edit**:
-
-- **External access off**: the port only answers on the NAS itself. Other apps on the NAS can use qui's API at `http://127.0.0.1:<port>`.
-- **External access on**: other devices, remote access or a reverse proxy can reach qui on the port. You can then choose whether the desktop icon opens a FygoOS window or a new browser tab.
-
-Changes apply within 5 seconds.
+1. Download `qui.fpk` from the [latest release](../../releases/latest).
+2. In FygoOS, open **App Center → Manual install** and pick the file. FygoOS shows a warning because the package is not signed.
+3. Open **qui** from the desktop and create your account.
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/settings.png" alt="External access settings"></td>
-    <td><img src="docs/screenshots/settings-general.png" alt="Gateway access path, admin only"></td>
+    <td width="100%"><img src="docs/screenshots/app-center-1.39.0-1.png" alt="qui in the App Center"></td>
   </tr>
   <tr>
-    <td align="center"><sub>External access and port</sub></td>
-    <td align="center"><sub>Gateway path, admin only</sub></td>
+    <td align="center"><sub>qui in the App Center</sub></td>
   </tr>
 </table>
 
+## Who can open qui
+
+After the install, only FygoOS administrators can open qui, from the desktop. Nothing is open on your network.
+
+To open it from other devices, turn on **External access** in **App Settings → Settings → Edit**. Then go to `http://<NAS IP>:7476`, for example `http://192.168.1.20:7476`, and sign in to qui.
+
+| | External access off | External access on |
+|---|---|---|
+| FygoOS desktop | Yes | Yes |
+| Other apps on the NAS, at `http://127.0.0.1:7476` | Yes | Yes |
+| Other devices on your network | No | Yes |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="External access and port"></td>
+    <td width="50%"><img src="docs/screenshots/settings-general.png" alt="Address in FygoOS, no port"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>External access and port</sub></td>
+    <td align="center"><sub>Address in FygoOS, no port</sub></td>
+  </tr>
+</table>
+
+### Other settings
+
+You find these in **App Settings → Settings → Edit** too:
+
+- **Port**: 7476 by default. Change it if another app already uses it.
+- **Desktop icon opens**: a FygoOS window, or a new browser tab. The tab only works with External access on.
+
+### Connecting qBittorrent
+
+If you use [qbittorrent-fygoos](https://github.com/ValentinDoche/qbittorrent-fygoos), add it in qui with the address `http://127.0.0.1:8080`. This is the default port. Use yours if you changed it.
+
+### Reverse proxy
+
+To use qui from the internet, put a reverse proxy with HTTPS in front of it:
+
+- Turn on External access and point the proxy to `http://<NAS IP>:7476`.
+- Keep the `Host` header (nginx: `proxy_set_header Host $host`).
+- Turn off buffering, so that the page updates live (nginx: `proxy_buffering off`).
+- You can also turn on qui's secure cookies (`sessionCookieSecure`).
+
 ### Security
 
-- The FygoOS window runs on the FygoOS origin: a flaw in qui's web UI could act with your FygoOS session. The gateway enforces a Content-Security-Policy that blocks injected scripts, which reduces but does not remove that risk.
-- The new browser tab is plain HTTP. Beyond your LAN, put HTTPS in front with a reverse proxy.
-- qui's database (`qui.db`, with your instances and their passwords) is in the `qui` shared folder: anyone who can open that folder in Files can read it.
-
-Behind a reverse proxy, point it to `http://<NAS IP>:<port>`, keep the `Host` header (nginx: `proxy_set_header Host $host`) and don't buffer responses (nginx: `proxy_buffering off`) so live updates work. Over HTTPS, you can also turn on secure cookies in qui (`sessionCookieSecure`).
+- Port 7476 uses HTTP, without encryption. On the internet, only use it through a reverse proxy with HTTPS.
+- The FygoOS window shares its address with FygoOS, so a security flaw in qui could reach your FygoOS session. The package blocks injected scripts to reduce this risk. Opening qui in a new browser tab avoids it.
+- The `qui` shared folder contains your qBittorrent addresses and passwords. Only share it with people you trust.
 
 ## Updates
 
-qui has a built-in updater that replaces its own binary. In this package it's turned off (`QUI__CHECK_FOR_UPDATES=false`, `QUI__DISABLE_SELF_UPDATE=true`): the binary lives in the package and is replaced when you install a newer package, so the App Center version stays right. A GitHub workflow checks for new qui releases every 8 hours and opens an issue when one is out.
+Install the new `.fpk` over the old one: your data stays. qui's own updater is turned off. This repository checks for new qui versions every 8 hours.
 
-## Build
+## For developers
 
-Requirements: Go, Python 3, curl and [fnpack](https://developer.fnnas.com/docs/cli/fnpack/).
+### Build
+
+You need Go, Python 3, curl and [fnpack](https://developer.fnnas.com/docs/cli/fnpack/).
 
 ```bash
 FNPACK=/path/to/fnpack ./build.sh
 ```
 
-The script downloads the qui release matching `version` in `package/manifest`, checks it against the release checksums, compiles the gateway and packs `dist/qui.fpk` (unsigned, for local install).
+The result is `dist/qui.fpk`. The script downloads the official qui version set in `package/manifest`, checks it and adds the gateway.
 
-## How it works
+### How it works
 
-qui can't listen on a Unix socket, which the FygoOS gateway needs. So qui listens on `127.0.0.1:47476` with `baseUrl=/app/qui/`, and the shared gateway ([gateway-fygoos](https://github.com/ValentinDoche/gateway-fygoos)) forwards to it from the gateway socket and, when external access is on, from the chosen port. qui itself is never exposed directly.
+Two programs run on the NAS:
+
+1. **qui**, on port 47476. This port only answers on the NAS itself, even with External access on.
+2. **The gateway** ([gateway-fygoos](https://github.com/ValentinDoche/gateway-fygoos)), which receives the visits from the FygoOS window and from the qui port, and passes them to qui.
+
+FygoOS serves the app under `/app/qui`, which is set as qui's base URL. On port 7476, the gateway adds `/app/qui` by itself.
 
 | Path | Content |
 |---|---|
-| `src/go.mod` | Pins the [gateway-fygoos](https://github.com/ValentinDoche/gateway-fygoos) version that `build.sh` compiles. |
-| `package/manifest` | App metadata. |
-| `package/cmd/` | Lifecycle scripts. `main` starts, stops and checks qui and the proxy; the callbacks save the settings; uninstall can delete qui's data. |
-| `package/wizard/` | Install, settings and uninstall forms. |
-| `package/app/ui/config` | Desktop entry using the FygoOS gateway (`/app/qui`). |
-| `tools/fixperms.py` | Sets file owners and modes in the `.fpk` (needed when building on Windows). |
-
-qui's data (account, instances, database, backups, log) is kept in the `qui` shared folder, visible in Files, and survives updates.
+| `package/` | What FygoOS installs: app details, start and stop scripts, settings forms, icons. |
+| `src/go.mod` | The gateway version. |
+| `tests/integration.sh` | Installs and runs the package, then checks it. |
+| `tools/` | Scripts used by `build.sh`. |
 
 ## Credits
 
-[qui](https://github.com/autobrr/qui) by autobrr, GPL-2.0. This package ships the unmodified official release binaries; their source is at https://github.com/autobrr/qui. The icon is qui's. This repository adds the FygoOS packaging.
+[qui](https://github.com/autobrr/qui) is made by autobrr (GPL-2.0 license), and so is the icon. This package contains the unmodified official release; its source code is at https://github.com/autobrr/qui. This repository only adds what FygoOS needs.

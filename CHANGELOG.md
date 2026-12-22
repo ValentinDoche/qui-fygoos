@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.40.0-1
+
+qui 1.40.0 ([upstream release notes](https://github.com/autobrr/qui/releases/tag/v1.40.0)).
+
+### Core
+
+- qui updated from 1.39.0 to 1.40.0. ([ac5a15a](https://github.com/ValentinDoche/qui-fygoos/commit/ac5a15a))
+
 ## 1.39.0-4
 
 qui 1.39.0 ([upstream release notes](https://github.com/autobrr/qui/releases/tag/v1.39.0)).

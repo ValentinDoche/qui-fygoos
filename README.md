@@ -7,6 +7,7 @@
 [qui](https://getqui.com) is a fast web interface for qBittorrent. It can manage several qBittorrent installs in one place. This package installs it on FygoOS (fnOS), without Docker.
 
 [![Release](https://img.shields.io/github/v/release/ValentinDoche/qui-fygoos?label=release)](../../releases/latest)
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support_me-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/valentindoche/donate)
 
 <img src="docs/screenshots/hero-1.39.0-4.png" width="860" alt="qui running in a FygoOS window">
 

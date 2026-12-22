@@ -8,7 +8,7 @@
 
 [![Release](https://img.shields.io/github/v/release/ValentinDoche/qui-fygoos?label=release)](../../releases/latest)
 
-<img src="docs/screenshots/hero.png" width="860" alt="qui running in a FygoOS window">
+<img src="docs/screenshots/hero-1.39.0-4.png" width="860" alt="qui running in a FygoOS window">
 
 </div>
 
@@ -31,8 +31,8 @@ You need **FygoOS 1.2.1010 or later** (System Settings → Device Information sh
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/install.png" alt="Install form"></td>
-    <td width="50%"><img src="docs/screenshots/app-center.png" alt="qui in the App Center"></td>
+    <td width="50%"><img src="docs/screenshots/install-1.39.0-4.png" alt="Install form"></td>
+    <td width="50%"><img src="docs/screenshots/app-center-1.39.0-4.png" alt="qui in the App Center"></td>
   </tr>
   <tr>
     <td align="center"><sub>Install form</sub></td>
@@ -54,8 +54,8 @@ To open it from other devices, turn on **External access** in **App Settings →
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/settings.png" alt="External access and port"></td>
-    <td width="50%"><img src="docs/screenshots/settings-general.png" alt="Address in FygoOS, no port"></td>
+    <td width="50%"><img src="docs/screenshots/settings-1.39.0-4.png" alt="External access and port"></td>
+    <td width="50%"><img src="docs/screenshots/settings-general-1.39.0-4.png" alt="Address in FygoOS, no port"></td>
   </tr>
   <tr>
     <td align="center"><sub>External access and port</sub></td>

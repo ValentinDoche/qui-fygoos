@@ -1,5 +1,5 @@
 appname=qui
-version=1.39.0-4
+version=1.40.0-1
 display_name=qui
 desc=<p>Fast web UI for qBittorrent: manage multiple instances, automate torrent workflows and cross-seed.</p><h4>Reverse proxy</h4><ul><li>Turn on External access in the app settings.</li><li>Keep the Host header: <code>proxy_set_header Host $host</code></li><li>Turn off buffering for live updates: <code>proxy_buffering off</code></li></ul><p><br><a href="https://github.com/ValentinDoche/qui-fygoos">Package repository</a></p>
 source=thirdparty

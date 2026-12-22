@@ -14,7 +14,7 @@ qui (web UI for qBittorrent) packaged for FygoOS (fnOS), native, no Docker. Repo
 
 ## Manifest
 
-- `appname=qui`, `version=<qui x.y.z>-<r>` (currently `1.39.0-4`).
+- `appname=qui`, `version=<qui x.y.z>-<r>` (currently `1.40.0-1`).
 - `maintainer=autobrr`, `maintainer_url=https://getqui.com`, `distributor=ValentinD`.
 - `checkport=false`, no `service_port`, `ctl_stop=true`, `platform=all` (one package, arm64 + amd64 binaries).
 - `desc`: one sentence plus the reverse proxy note (keep `Host`, `proxy_buffering off` for live updates).

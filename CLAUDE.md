@@ -6,13 +6,15 @@ qui (web UI for qBittorrent) packaged for FygoOS (fnOS), native, no Docker. Repo
 
 - English everywhere (code, commits, README, package texts). One commit per feature. No Co-Authored-By or other attribution line.
 - LF line endings (scripts in CRLF break on the NAS). On Windows, Python writes with `newline='\n'`, `encoding='utf-8'`.
-- Push only when asked. Releases only through CI: push tag `v<manifest version>`; `.github/workflows/release.yml` lints, builds, runs `tests/integration.sh` and publishes `dist/qui.fpk` only if everything passes (see `../CLAUDE.md`).
+- Push only when asked. Releases only through CI: push tag `v<manifest version>`; `.github/workflows/release.yml` lints, builds, runs `tests/integration.sh` (x86-64 and ARM64), installs and upgrades the package on a real FygoOS (`fygoos-test.yml` of openspeedtest-fygoos) and publishes `dist/qui.fpk` only if everything passes (see `../CLAUDE.md`). No previews: a version goes straight to a release.
+- Release notes: a `## <version>` section on top of `CHANGELOG.md`, published as is; a missing or malformed one stops the release. First line: the upstream version with a link to its release notes. Then `### Features`, `### Fixes`, `### Core` (upstream app update, gateway-fygoos) and `### CI/CD` (only when the build, test or release process changes, not the tests a version went through), in this order, only those with entries. One change per line, short and professional, ending with a link to the commit that makes it: `- Change. ([abc1234](https://github.com/<owner>/<repo>/commit/abc1234))`. List what changed since the last release, never a loose paragraph. `changelog` in the manifest (shown in the App Center): the same Features, Fixes and Core in one line.
+- gateway-fygoos is pinned in `src/go.mod`, like a `package.json`. `check-upstream.yml` (every 8 h) bumps it on `main` when gateway-fygoos has a new minor or patch tag: it ships with the next version of the app, no release for the gateway alone. Exception: a security version (a line `Security: ...` in the tag message) bumps the package revision, tags and releases by itself, tests included. A major version opens an issue. A failed release opens an issue.
 - Never change the gateway-fygoos sources from here; report what the gateway lacks.
 - `.gitignore`: `dist/`, `.cache/`, `*.fpk`, `package/app/{bin,licenses}/`.
 
 ## Manifest
 
-- `appname=qui`, `version=<qui x.y.z>-<r>` (currently `1.39.0-2`).
+- `appname=qui`, `version=<qui x.y.z>-<r>` (currently `1.39.0-4`).
 - `maintainer=autobrr`, `maintainer_url=https://getqui.com`, `distributor=ValentinD`.
 - `checkport=false`, no `service_port`, `ctl_stop=true`, `platform=all` (one package, arm64 + amd64 binaries).
 - `desc`: one sentence plus the reverse proxy note (keep `Host`, `proxy_buffering off` for live updates).
@@ -34,9 +36,11 @@ qui (web UI for qBittorrent) packaged for FygoOS (fnOS), native, no Docker. Repo
 
 ## Forms
 
+- No empty form (`[]`): FygoOS 1.2.1010 refuses the package. Leave the file out.
+- A switch that is off has no `initValue`: FygoOS shows the string `"false"` as on, and refuses a JSON boolean.
 - `wizard/install`: short `tips`, switch `wizard_port_access`, text `wizard_port`.
 - `wizard/config`: `wizard_port`, switch `wizard_port_access`, radio `wizard_open_mode` "Desktop icon opens".
-- `wizard/uninstall`: keep / delete data. `wizard/upgrade`: notice.
+- `wizard/uninstall`: keep / delete data.
 - Short plain helpText, no HTML entities, no over-explaining.
 
 ## Data
@@ -55,13 +59,13 @@ MSYS_NO_PATHCONV=1 wsl -d Debian --cd /mnt/d/Projects/NAS/fpk/qui-fygoos -- bash
 - `tests/integration.sh [fpk]` (default `dist/qui.fpk`; `APP=qui PREFIX=/app/qui PORT=17476 SHARE=qui OK="200"`). CI runs it too.
 - CI runs `tests/integration.sh` on x86-64 and on a native ARM64 runner (`ubuntu-24.04-arm`, job `test-arm64` in `release.yml`); both must pass before a release.
 - `curl -m 5` everywhere; `pkill -x`, never `pkill -f` with a pattern contained in the command.
-- Final test on nas01 by the user before a release.
+- CI tests on FygoOS in an x86-64 VM: install on 1.2.1010 (`os_min_version`), then on the latest FygoOS a new install, the upgrade from the previous release, the window, the port, External access. Screens: artifact `fygoos-screens`.
 
 ## README
 
-Written for the person who installs the app: plain words, one idea per point, what they see and do first, technical details only under "For developers". Icon, title, one paragraph, release badge only. Screenshots in `docs/screenshots/` are provided by the user (rename the file when a screenshot changes). Sections: Features, Install, Who can open qui, Updates, For developers (Build, How it works), Credits.
+Written for the person who installs the app: plain words, one idea per point, what they see and do first, technical details only under "For developers". Icon, title, one paragraph, release badge only. Every image in `docs/screenshots/` is taken on FygoOS and renewed by each release (`hero` is the app window on `background.png`, the bare FygoOS desktop); a missing one blocks the release. Sections: Features, Install, Who can open qui, Updates, For developers (Build, How it works), Credits.
 
 ## Project specifics
 
 - Login-free window is possible (`QUI__AUTH_DISABLED` + acknowledgement + CIDRs + trusted proxies) but applies to every client, so it is not offered.
-- Update procedure: set `version=<x.y.z>-1` in the manifest, build (downloads and verifies), test in WSL, user test on nas01, release.
+- Update procedure: set `version=<x.y.z>-1` in the manifest, build (downloads and verifies), test in WSL, push the tag.

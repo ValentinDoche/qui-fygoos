@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.40.0-2
+
+qui 1.40.0 ([upstream release notes](https://github.com/autobrr/qui/releases/tag/v1.40.0)).
+
+### Core
+
+- Security update of the shared gateway: gateway-fygoos v1.2.1. ([4a42d6b](https://github.com/ValentinDoche/qui-fygoos/commit/4a42d6b))
+
 ## 1.40.0-1
 
 qui 1.40.0 ([upstream release notes](https://github.com/autobrr/qui/releases/tag/v1.40.0)).

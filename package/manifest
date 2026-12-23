@@ -1,5 +1,5 @@
 appname=qui
-version=1.40.0-1
+version=1.40.0-2
 display_name=qui
 desc=<p>Fast web UI for qBittorrent: manage multiple instances, automate torrent workflows and cross-seed.</p><h4>Reverse proxy</h4><ul><li>Turn on External access in the app settings.</li><li>Keep the Host header: <code>proxy_set_header Host $host</code></li><li>Turn off buffering for live updates: <code>proxy_buffering off</code></li></ul><p><br><a href="https://github.com/ValentinDoche/qui-fygoos">Package repository</a></p>
 source=thirdparty
@@ -12,4 +12,4 @@ desktop_uidir=ui
 desktop_applaunchname=qui.main
 checkport=false
 ctl_stop=true
-changelog=qui 1.40.0. Core: qui updated from 1.39.0 to 1.40.0.
+changelog=Security update of the shared gateway, v1.2.1 (changes: https://github.com/ValentinDoche/gateway-fygoos/compare/v1.2.0...v1.2.1).

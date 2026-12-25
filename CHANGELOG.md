@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.40.0-3
+
+qui 1.40.0 ([upstream release notes](https://github.com/autobrr/qui/releases/tag/v1.40.0)).
+
+### Fixes
+
+- The setting "Desktop icon opens" is removed: FygoOS may not apply a change of it. The desktop icon always opens the FygoOS window. If yours opened a browser tab, use `http://<NAS IP>:<port>` with External access on. ([bacae1a](https://github.com/ValentinDoche/qui-fygoos/commit/bacae1a))
+- An update leaves the port and External access settings untouched. ([fa7f9a6](https://github.com/ValentinDoche/qui-fygoos/commit/fa7f9a6))
+
+### Core
+
+- Security update of the shared gateway: gateway-fygoos v1.2.1. ([4a42d6b](https://github.com/ValentinDoche/qui-fygoos/commit/4a42d6b))
+- Shared gateway gateway-fygoos v1.3.0: in a browser, the waiting page reloads by itself until qui answers. ([93fafca](https://github.com/ValentinDoche/qui-fygoos/commit/93fafca))
+
 ## 1.40.0-2
 
 qui 1.40.0 ([upstream release notes](https://github.com/autobrr/qui/releases/tag/v1.40.0)).

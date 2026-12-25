@@ -64,12 +64,9 @@ To open it from other devices, turn on **External access** in **App Settings →
   </tr>
 </table>
 
-### Other settings
+### Port
 
-You find these in **App Settings → Settings → Edit** too:
-
-- **Port**: 7476 by default. Change it if another app already uses it.
-- **Desktop icon opens**: a FygoOS window, or a new browser tab. The tab only works with External access on.
+The port is 7476 by default. If another app already uses it, change it in the same place, **App Settings → Settings → Edit**.
 
 ### Connecting qBittorrent
 
@@ -87,7 +84,7 @@ To use qui from the internet, put a reverse proxy with HTTPS in front of it:
 ### Security
 
 - Port 7476 uses HTTP, without encryption. On the internet, only use it through a reverse proxy with HTTPS.
-- The FygoOS window shares its address with FygoOS, so a security flaw in qui could reach your FygoOS session. The package blocks injected scripts to reduce this risk. Opening qui in a new browser tab avoids it.
+- The FygoOS window shares its address with FygoOS, so a security flaw in qui could reach your FygoOS session. The package blocks injected scripts to reduce this risk.
 - The `qui` shared folder contains your qBittorrent addresses and passwords. Only share it with people you trust.
 
 ## Updates

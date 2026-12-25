@@ -27,12 +27,13 @@ qui (web UI for qBittorrent) packaged for FygoOS (fnOS), native, no Docker. Repo
 - qui's updater is off: `QUI__CHECK_FOR_UPDATES=false`, `QUI__DISABLE_SELF_UPDATE=true`.
 - `.github/workflows/check-upstream.yml`: every 8 h from midnight Paris (`0 23,7,15 * * *`), opens an issue assigned to the owner when `autobrr/qui` has a newer release.
 
-## Access: socket, port, External access, Window / New tab
+## Access: socket, port, External access, window
 
 - qui listens on `127.0.0.1:47476` with base URL `/app/qui/` (`QUI__HOST`, `QUI__PORT`, `QUI__BASE_URL`). The gateway (gateway-fygoos command, pinned in `src/go.mod`) listens on `${TRIM_APPDEST}/app.sock` and on the chosen port (default 7476): `127.0.0.1` when External access is off, all addresses otherwise. Settings re-read every 5 s.
 - Gateway flags: `-csp enforce`, `-theme -theme-storage theme=system` (qui's theme defaults to "system", which then follows FygoOS), `-unavailable "qui is starting, try again in a few seconds."`.
-- `$TRIM_PKGVAR/settings`: `port_access=`, `port=`, `open_mode=window|tab`, written by `write_settings` (`cmd/common`) from `install_callback` and `config_callback`. Port checked: 1024-65535, not 47476, free unless already held by our gateway.
-- `write_entry` rewrites `${TRIM_APPDEST}/ui/config`: gateway iframe (`gatewayPrefix=/app/qui`, `gatewaySocket=app.sock`) or, with External access + `open_mode=tab`, `"type":"url","protocol":"http","port":"<port>"`. `upgrade_callback` calls it again.
+- `$TRIM_PKGVAR/settings`: `port_access=`, `port=`, written by `write_settings` (`cmd/common`) from `install_callback` and `config_callback`. Port checked: 1024-65535, not 47476, free unless already held by our gateway. Other lines are ignored, such as the `open_mode=` of 1.40.0-1 and earlier.
+- Upgrade: FygoOS also runs `install_callback`, with `TRIM_APP_STATUS=UPGRADE` and without showing the form: it then leaves `settings` untouched. The FygoOS test of the CI refuses a release that changes a byte of it.
+- The desktop icon always opens the FygoOS window: `package/app/ui/config` (gateway iframe, `gatewayPrefix=/app/qui`, `gatewaySocket=app.sock`) is shipped as is and no script rewrites it. FygoOS does not apply a later change of that file (seen on 1.2.1202 with Sonarr).
 - `safe_write` for every file the scripts write (temp file + `mv -f`, refuses symlinks).
 - Admin-only desktop entry (`allUsers:false`, `accessPerm:readonly`).
 
@@ -41,7 +42,7 @@ qui (web UI for qBittorrent) packaged for FygoOS (fnOS), native, no Docker. Repo
 - No empty form (`[]`): FygoOS 1.2.1010 refuses the package. Leave the file out.
 - A switch that is off has no `initValue`: FygoOS shows the string `"false"` as on, and refuses a JSON boolean.
 - `wizard/install`: short `tips`, switch `wizard_port_access`, text `wizard_port`.
-- `wizard/config`: `wizard_port`, switch `wizard_port_access`, radio `wizard_open_mode` "Desktop icon opens".
+- `wizard/config`: `wizard_port`, switch `wizard_port_access`.
 - `wizard/uninstall`: keep / delete data.
 - Short plain helpText, no HTML entities, no over-explaining.
 

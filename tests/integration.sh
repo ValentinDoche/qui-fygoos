@@ -27,9 +27,17 @@ if [ -n "$SHARE" ]; then
 fi
 lan="$(hostname -I | awk '{print $1}')"
 cmd() { bash "$W/pkg/cmd/$1" "${@:2}" >/dev/null 2>&1; echo $?; }
+saved() { tr '\n' ' ' < "$W/var/settings"; }
 
 check "no CRLF in cmd/*" 0 "$(grep -l $'\r' "$W"/pkg/cmd/* | wc -l)"
 check "cmd/main is executable" yes "$([ -x "$W/pkg/cmd/main" ] && echo yes || echo no)"
+
+# An upgrade that finds no settings file writes the default ones. With this stub of
+# ss, the default port looks free whatever runs on the machine.
+mkdir "$W/stub" && printf '#!/bin/sh\n' > "$W/stub/ss" && chmod +x "$W/stub/ss"
+check "upgrade without settings: install_callback" 0 "$(PATH="$W/stub:$PATH" TRIM_APP_STATUS=UPGRADE cmd install_callback)"
+check "upgrade without settings: default ones" "port_access=false port=7476 open_mode=window " "$(saved)"
+rm -f "$W/var/settings"
 
 check install_callback 0 "$(wizard_port=$PORT wizard_port_access=false cmd install_callback)"
 r="$(cmd main start)"; check start 0 "$r"; [ "$r" = 0 ] || dump
@@ -57,6 +65,19 @@ mv "$W/var/settings" "$W/settings.bak" && ln -s "$W/target" "$W/var/settings"
 check "symlinked settings refused" 1 "$(wizard_port=$PORT cmd config_callback)"
 check "symlink target untouched" keep "$(cat "$W/target")"
 rm -f "$W/var/settings" && mv "$W/settings.bak" "$W/var/settings"
+
+# Upgrade, in the order of FygoOS: install_callback runs too, without the values of
+# the form. The settings of 1.40.0-1, with its browser tab, must not change by a byte.
+check "upgrade: stop" 0 "$(cmd main stop)"
+printf 'port_access=true\nport=%s\nopen_mode=tab\n' "$PORT" > "$W/var/settings"
+cp "$W/var/settings" "$W/settings.old"
+check "upgrade: install_callback" 0 "$(TRIM_APP_STATUS=UPGRADE cmd install_callback)"
+check "upgrade: upgrade_callback" 0 "$(TRIM_APP_STATUS=UPGRADE cmd upgrade_callback)"
+check "upgrade: settings unchanged" yes "$(cmp -s "$W/settings.old" "$W/var/settings" && echo yes || echo no)"
+r="$(cmd main start)"; check "upgrade: start" 0 "$r"; [ "$r" = 0 ] || dump
+sleep 2
+check "upgrade: same port answers" "$OK" "$(code "http://127.0.0.1:$PORT$PREFIX/")"
+check "upgrade: LAN still open" "$OK" "$(code "http://$lan:$PORT$PREFIX/")"
 
 check stop 0 "$(cmd main stop)"
 check "status after stop" 3 "$(cmd main status)"
